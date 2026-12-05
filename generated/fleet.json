@@ -1,0 +1,116 @@
+{
+  "environments": {
+    "Default": {
+      "allow_package_managers": true,
+      "allowed_hosts": [],
+      "env_var_names": [],
+      "has_setup_script": false,
+      "id": "env_01J2KSjw4r6Cngyn31NgY5AL",
+      "managed": false,
+      "network": "unrestricted",
+      "notes": []
+    },
+    "Nix-Portable": {
+      "allow_package_managers": true,
+      "allowed_hosts": [],
+      "env_var_names": [
+        "FLY_API_TOKEN"
+      ],
+      "has_setup_script": true,
+      "id": "env_01Hhrb1WTHn2DAKpFRkn652i",
+      "managed": true,
+      "network": "unrestricted",
+      "notes": [
+        "hosts listed in the previous setup script:",
+        "huggingface.co *.huggingface.co *.hf.co registry.ollama.ai ollama.com",
+        "github.com api.github.com objects.githubusercontent.com typesafe.ai docs.typesafe.ai"
+      ],
+      "role": "nix"
+    },
+    "typst+Cloudflare": {
+      "allow_package_managers": true,
+      "allowed_hosts": [],
+      "env_var_names": [
+        "CLOUDFLARE_ACCOUNT_ID",
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      "has_setup_script": false,
+      "id": "env_019PfPRc2Pnrbzka1N4TUPvX",
+      "managed": false,
+      "network": "unrestricted",
+      "notes": []
+    },
+    "xD-dev": {
+      "allow_package_managers": true,
+      "allowed_hosts": [],
+      "env_var_names": [],
+      "has_setup_script": false,
+      "id": "env_0178UhLCsp9VVvSZ1TtgtRWx",
+      "managed": false,
+      "network": "unrestricted",
+      "notes": []
+    },
+    "xdgprobe": {
+      "allow_package_managers": true,
+      "allowed_hosts": [],
+      "env_var_names": [
+        "XDGPROBE"
+      ],
+      "has_setup_script": false,
+      "id": "env_01Jz5dR5Q5GMbQMGPFav42yL",
+      "managed": false,
+      "network": "limited",
+      "notes": []
+    }
+  },
+  "repo": "indeterminate-systems/000.02-fleetrc",
+  "roles": {
+    "base": {
+      "description": "Everyday tools every session gets.",
+      "needs_hosts": [
+        "cache.nixos.org",
+        "channels.nixos.org",
+        "releases.nixos.org",
+        "github.com"
+      ],
+      "secrets": [],
+      "tools": [
+        "git",
+        "jq",
+        "ripgrep",
+        "fd",
+        "curl",
+        "htop",
+        "npins",
+        "nixfmt"
+      ]
+    },
+    "nix": {
+      "description": "Nix work: building roles, pins, Nickel, NixOS-in-Docker experiments.",
+      "needs_hosts": [
+        "cache.nixos.org",
+        "channels.nixos.org",
+        "releases.nixos.org",
+        "github.com"
+      ],
+      "secrets": [
+        "FLY_API_TOKEN"
+      ],
+      "tools": [
+        "git",
+        "jq",
+        "ripgrep",
+        "fd",
+        "curl",
+        "htop",
+        "npins",
+        "nixfmt",
+        "nickel",
+        "nls",
+        "nix-output-monitor",
+        "cachix",
+        "shellcheck"
+      ]
+    }
+  }
+}

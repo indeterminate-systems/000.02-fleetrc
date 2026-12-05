@@ -9,9 +9,9 @@
       },
       "branch": "main",
       "submodules": true,
-      "revision": "2a28f37d253ea3866f85eabe482c68a84fc32ed5",
+      "revision": "ac916fbd74489f393eace13ad36e46c780cee273",
       "url": null,
-      "hash": "sha256-IjFbnKzAkaG+tiZxwpP5CfTYVNxKKYSMioLynWAaGd0="
+      "hash": "sha256-3baDGAqh9WHnXmWUvf/lAuwhY0+yIeNYvGhOcfUg7cw="
     },
     "home-manager": {
       "type": "Git",
@@ -22,9 +22,9 @@
       },
       "branch": "master",
       "submodules": true,
-      "revision": "2b13c9cb3aa20653e6f8ee0b7f8331a53ea9b0a9",
+      "revision": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
       "url": null,
-      "hash": "sha256-+CPrP74GDJ63f7bgEFC9Av4hbxc7K9WUNv1ZVRifRe8="
+      "hash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA="
     },
     "kiri": {
       "type": "Git",
@@ -43,8 +43,20 @@
       "type": "Channel",
       "name": "nixos-unstable",
       "artifact": "nixexprs.tar.xz",
-      "url": "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1122823.04906337b6d5/nixexprs.tar.xz",
-      "hash": "sha256-vJoAj1xon3Mhfc8FZ5uBrPyZee9Eqa05gG/taXv6iZ8="
+      "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1133805.c555305170f8/nixexprs.tar.xz",
+      "hash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4="
+    },
+    "yen": {
+      "type": "Git",
+      "repository": {
+        "type": "Git",
+        "url": "https://github.com/vic/yen.git"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "9be3e3f1e7d414d215bc4ffcfdfe6442bf31ff37",
+      "url": null,
+      "hash": "sha256-ytx19aBOC8ZUyFk44RztM5EMpiW1inCBdTj4pC/KVGg="
     }
   },
   "version": 8

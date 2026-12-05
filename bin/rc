@@ -29,6 +29,7 @@ build() { nix-build "$HERE" -A "roles.$ROLE.$1" --no-out-link "${NIXOPTS[@]}"; }
 
 # cgroup2 in a private mount namespace: host cgroups are v1, current systemd needs v2.
 with_cgroup2() {
+  # shellcheck disable=SC2016 # the inner script expands its own variables
   unshare --mount --cgroup bash -c '
     mount --make-rprivate /
     for m in $(grep " /sys/fs/cgroup/" /proc/mounts | awk "{print \$2}" | sort -r); do umount "$m"; done
@@ -47,6 +48,7 @@ case "$MODE" in
   hjem)
     CLI=$(nix-build "$HERE" -A hjemCli --no-out-link "${NIXOPTS[@]}")
     "$CLI/bin/hjem" standalone switch --config "$(build hjem)"
+    # shellcheck disable=SC2016 # printed for the user to copy
     echo 'rc: add to PATH: $HOME/.local/state/hjem/standalone/current-profile/bin'
     ;;
   home)
