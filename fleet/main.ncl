@@ -2,7 +2,25 @@
 #   fleet  - the checked data (roles, environments) that Nix and Yen read
 #   files  - every generated file, path => content (written by ./generate)
 let S = import "schema.ncl" in
-let all_roles = import "roles.ncl" in
+let all_toolsets = import "toolsets.ncl" in
+let role_specs = import "roles.ncl" in
+
+let uniq = fun xs => std.array.fold_left (fun acc x => if std.array.elem x acc then acc else acc @ [x]) [] xs in
+
+# A role resolved through its toolsets: the shape Nix, Yen and `fleetrc status` read.
+let all_roles = role_specs |> std.record.map (fun name r =>
+  let sets = r.toolsets |> std.array.map (fun t =>
+    if std.record.has_field t all_toolsets then all_toolsets."%{t}"
+    else std.fail_with "role %{name}: unknown toolset '%{t}' (toolsets: %{std.string.join ", " (std.record.fields all_toolsets)})") in
+  let collect = fun f => sets |> std.array.flat_map f |> uniq in
+  {
+    description = r.description,
+    toolsets = r.toolsets,
+    tools = collect (fun t => t.packages),
+    provides = collect (fun t => t.provides),
+    secrets = collect (fun t => t.secrets),
+    needs_hosts = collect (fun t => t.needs_hosts),
+  }) in
 let environments = import "environments.ncl" in
 
 let repo_name = "indeterminate-systems/000.02-fleetrc" in
@@ -46,7 +64,7 @@ rc=$(nix-build --no-out-link "$src" -A rc) || warn "building rc failed"
 "%
 in
 
-let fleet_data = { roles = all_roles, environments = checked_envs, repo = repo_name } in
+let fleet_data = { toolsets = all_toolsets, roles = all_roles, environments = checked_envs, repo = repo_name } in
 
 let managed = checked_envs |> std.record.filter (fun _n e => e.managed) in
 

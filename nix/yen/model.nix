@@ -31,10 +31,12 @@ let
         }) (builtins.attrNames s)
       )
     );
-  roles = attrValues fleet.roles;
+  # toolsets are a kind of their own (vix envs/langs.nix: "zero string enums"); a role reaches
+  # secrets and hosts only through them
+  sets = attrValues fleet.toolsets;
   envs = attrValues managed;
-  allSecrets = uniq (concatMap (r: r.secrets) roles ++ concatMap (e: e.env_var_names) envs);
-  allHosts = uniq (concatMap (r: r.needs_hosts) roles ++ concatMap (e: e.allowed_hosts) envs);
+  allSecrets = uniq (concatMap (t: t.secrets) sets ++ concatMap (e: e.env_var_names) envs);
+  allHosts = uniq (concatMap (t: t.needs_hosts) sets ++ concatMap (e: e.allowed_hosts) envs);
   named =
     names: v:
     listToAttrs (
@@ -46,6 +48,7 @@ let
 in
 {
   yen.kinds.root.spawns = {
+    toolset = _: yen.toolset;
     role = _: yen.role;
     env = _: yen.env;
     secret = _: yen.secret;
@@ -53,10 +56,11 @@ in
   };
   yen.kinds.secret = { };
   yen.kinds.nethost = { };
-  yen.kinds.role.fields = {
+  yen.kinds.toolset.fields = {
     secrets = yen.types.listOf yen.kinds.secret;
     needs = yen.types.listOf yen.kinds.nethost;
   };
+  yen.kinds.role.fields.toolsets = yen.types.listOf yen.kinds.toolset;
   # network is "unrestricted" or "limited"; Nickel's Network contract already enforces that.
   yen.kinds.env.fields = {
     role = yen.kinds.role;
@@ -67,10 +71,11 @@ in
 
   yen.secret = named allSecrets { };
   yen.nethost = named allHosts { };
-  yen.role = mapAttrs (_: r: {
-    secrets = map (s: yen.secret.${s}) r.secrets;
-    needs = map (h: yen.nethost.${h}) r.needs_hosts;
-  }) fleet.roles;
+  yen.toolset = mapAttrs (_: t: {
+    secrets = map (s: yen.secret.${s}) t.secrets;
+    needs = map (h: yen.nethost.${h}) t.needs_hosts;
+  }) fleet.toolsets;
+  yen.role = mapAttrs (_: r: { toolsets = map (t: yen.toolset.${t}) r.toolsets; }) fleet.roles;
   yen.env = mapAttrs (_: e: {
     role = yen.role.${e.role};
     network = e.network;

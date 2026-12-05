@@ -12,8 +12,9 @@ script is a small generated bootstrap that builds that role from this repo.
 ## Layout
 
 ```
-fleet/schema.ncl         Nickel contracts: Role, Environment
-fleet/roles.ncl          roles: base, nix (tools, secrets, needed hosts)
+fleet/schema.ncl         Nickel contracts: Toolset, Role, Environment
+fleet/toolsets.ncl       toolsets: base, pins, nix, fly (packages, provided binaries, secrets, hosts)
+fleet/roles.ncl          roles as lists of toolsets: base, nix
 fleet/inventory.json     what claude.ai has: ids, network, variable names (written by fleet sync)
 fleet/environments.ncl   what we intend per environment: role, managed, notes (1 managed, 4 inventory-only)
 fleet/main.ncl           checks role references, generates every file below
@@ -66,10 +67,20 @@ and OCI images to `ghcr.io/<owner>/fleetrc-<role>`.
 
 ## Yen rules (`nix/yen/rules.nix`)
 
-- **secret-not-in-role**: an environment holds a secret only if its role names it.
+Derived relations `role-secret` and `role-needs`: a role uses a secret or needs a host when one of its toolsets does.
+
+- **secret-not-in-role**: an environment holds a secret only if a toolset of its role uses it.
+- **role-secret-missing**: every secret the role's toolsets use is saved on the environment.
 - **network-misses-role-host**: on a `limited` network, every host the role needs is allowed.
 
-Inventory-only environments (`managed = false`) aren't checked until they get a role.
+Inventory-only environments (`managed = false`) aren't checked until they get a role. `role.<name>`
+also fails to build if a binary one of its toolsets `provides` is missing.
+
+The toolset layer follows vix's `yen-modules` (pin `vix`, branch `yen`). It adopts their patterns, not
+their code, because those modules need flake inputs and home-manager or NixOS:
+`envs/langs.nix` (environments from ref-typed toolsets), `topology/secrets.nix` and `secrets-need-trusted`
+(a secret only reaches a place that uses it), `yen.relations` (rules over derived relations), and
+`checks/infra.nix` (model facts checked against the build).
 
 ## Fleet sync
 
