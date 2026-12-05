@@ -50,34 +50,28 @@ let
         incomplete = [ ];
         errors = [ ];
         violations = [
-          {
-            invariant = "secret-not-in-role";
-            at = [
-              "env:leaky"
-              "secret:CLOUDFLARE_API_TOKEN"
-            ];
-          }
+          [
+            "bad"
+            "secret-not-in-role"
+            "env:leaky"
+            "secret:CLOUDFLARE_API_TOKEN"
+          ]
         ];
       };
     };
-    # a limited environment for typst-cloudflare that forgot the Cloudflare API host
+    # a limited environment for the nix role that forgot channels.nixos.org
     network-gap = {
       got = verdictOf (
         withEnv "tight" (
           base
           // {
-            role = "typst-cloudflare";
+            role = "nix";
             network = "limited";
-            env_var_names = [
-              "CLOUDFLARE_ACCOUNT_ID"
-              "CLOUDFLARE_API_TOKEN"
-            ];
+            env_var_names = [ ];
             allowed_hosts = [
               "cache.nixos.org"
               "releases.nixos.org"
               "github.com"
-              "packages.typst.org"
-              "registry.npmjs.org"
             ];
           }
         )
@@ -87,40 +81,12 @@ let
         incomplete = [ ];
         errors = [ ];
         violations = [
-          {
-            invariant = "network-misses-role-host";
-            at = [
-              "env:tight"
-              "nethost:api.cloudflare.com"
-            ];
-          }
-        ];
-      };
-    };
-    # a typst-cloudflare environment that never got its account id
-    secret-missing = {
-      got = verdictOf (
-        withEnv "half" (
-          base
-          // {
-            role = "typst-cloudflare";
-            network = "unrestricted";
-            env_var_names = [ "CLOUDFLARE_API_TOKEN" ];
-          }
-        )
-      );
-      want = {
-        ok = false;
-        incomplete = [ ];
-        errors = [ ];
-        violations = [
-          {
-            invariant = "role-secret-missing";
-            at = [
-              "env:half"
-              "secret:CLOUDFLARE_ACCOUNT_ID"
-            ];
-          }
+          [
+            "bad"
+            "network-misses-role-host"
+            "env:tight"
+            "nethost:channels.nixos.org"
+          ]
         ];
       };
     };

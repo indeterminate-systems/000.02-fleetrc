@@ -10,15 +10,11 @@ jobs:
     - name: Generated files match fleet/*.ncl
       run: nix-shell -A shell --run './generate --check'
     - name: Lint
-      run: nix-shell -A shell --run 'shellcheck generate nix/fleetrc.sh generated/setup/*.sh'
+      run: nix-shell -A shell --run 'shellcheck generate bin/rc nix/fleetrc.sh generated/setup/*.sh'
     - name: Yen fleet rules
       run: nix-build -A check
     - name: Yen rule tests
       run: nix-build -A tests
-    - name: Build role nix
-      run: nix-build -A role.nix
-    - name: Build role typst-cloudflare
-      run: nix-build -A role.typst-cloudflare
 name: fleetrc
 on:
   pull_request: {}

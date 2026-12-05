@@ -1,23 +1,50 @@
 {
   "pins": {
+    "hjem": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "feel-co",
+        "repo": "hjem"
+      },
+      "branch": "main",
+      "submodules": true,
+      "revision": "ac916fbd74489f393eace13ad36e46c780cee273",
+      "url": null,
+      "hash": "sha256-3baDGAqh9WHnXmWUvf/lAuwhY0+yIeNYvGhOcfUg7cw="
+    },
+    "home-manager": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nix-community",
+        "repo": "home-manager"
+      },
+      "branch": "master",
+      "submodules": true,
+      "revision": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
+      "url": null,
+      "hash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA="
+    },
+    "kiri": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "vic",
+        "repo": "kiri"
+      },
+      "branch": "main",
+      "submodules": true,
+      "revision": "260cf66b9b56963a0170857c2b4306c38814e108",
+      "url": null,
+      "hash": "sha256-uW6FD0iGtpRbP3cA+r4P+eqiZw2X0Beae7P4MZwOHJ0="
+    },
     "nixpkgs": {
       "type": "Channel",
       "name": "nixos-unstable",
       "artifact": "nixexprs.tar.xz",
-      "url": "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1122823.04906337b6d5/nixexprs.tar.xz",
-      "hash": "sha256-vJoAj1xon3Mhfc8FZ5uBrPyZee9Eqa05gG/taXv6iZ8="
-    },
-    "vix": {
-      "type": "Git",
-      "repository": {
-        "type": "Git",
-        "url": "https://github.com/vic/vix.git"
-      },
-      "branch": "yen",
-      "submodules": false,
-      "revision": "d9dbe5689ad19f439e840b68e1470ab1eb30ba63",
-      "url": null,
-      "hash": "sha256-IK9YAe2cYF7SaSSY6n9g9uHS3Xx2MQWKMU42bbd5Wus="
+      "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1133805.c555305170f8/nixexprs.tar.xz",
+      "hash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4="
     },
     "yen": {
       "type": "Git",
