@@ -4,6 +4,7 @@
       "allow_package_managers": true,
       "allowed_hosts": [],
       "env_var_names": [],
+      "has_setup_script": false,
       "id": "env_01J2KSjw4r6Cngyn31NgY5AL",
       "managed": false,
       "network": "unrestricted",
@@ -15,6 +16,7 @@
       "env_var_names": [
         "FLY_API_TOKEN"
       ],
+      "has_setup_script": true,
       "id": "env_01Hhrb1WTHn2DAKpFRkn652i",
       "managed": true,
       "network": "unrestricted",
@@ -32,6 +34,7 @@
         "CLOUDFLARE_ACCOUNT_ID",
         "CLOUDFLARE_API_TOKEN"
       ],
+      "has_setup_script": false,
       "id": "env_019PfPRc2Pnrbzka1N4TUPvX",
       "managed": false,
       "network": "unrestricted",
@@ -41,6 +44,7 @@
       "allow_package_managers": true,
       "allowed_hosts": [],
       "env_var_names": [],
+      "has_setup_script": false,
       "id": "env_0178UhLCsp9VVvSZ1TtgtRWx",
       "managed": false,
       "network": "unrestricted",
@@ -52,6 +56,7 @@
       "env_var_names": [
         "XDGPROBE"
       ],
+      "has_setup_script": false,
       "id": "env_01Jz5dR5Q5GMbQMGPFav42yL",
       "managed": false,
       "network": "limited",

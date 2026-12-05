@@ -31,6 +31,10 @@ let
     runtimeInputs = [
       pkgs.coreutils
       pkgs.jq
+      pkgs.git
+      pkgs.gnugrep
+      pkgs.gnused
+      pkgs.findutils
     ];
     text = builtins.readFile ./nix/fleetrc.sh;
   };

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=/nix/var/nix/profiles/fleetrc/bin/fleetrc; [ -x \"$f\" ] || exit 0; \"$f\" status 2>&1 | jq -Rs '{hookSpecificOutput: {hookEventName: \"SessionStart\", additionalContext: (\"fleetrc status:\\n\" + .)}}'"
+          }
+        ]
+      }
+    ]
+  }
+}
