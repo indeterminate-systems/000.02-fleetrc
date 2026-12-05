@@ -122,6 +122,18 @@ let
     pkgs.buildEnv {
       name = "fleetrc-role-${name}";
       paths = [ rc ] ++ r.packages;
+      # fail the build if a binary one of the role's toolsets promises is missing
+      # (vix checks/infra.nix: model facts verified against what was built)
+      postBuild = ''
+        missing=""
+        for b in ${lib.escapeShellArgs r.spec.provides}; do
+          [ -x "$out/bin/$b" ] || missing="$missing $b"
+        done
+        if [ -n "$missing" ]; then
+          echo "fleetrc: role ${name} does not provide:$missing" >&2
+          exit 1
+        fi
+      '';
       passthru.spec = r.spec;
     }
   ) roles;

@@ -7,15 +7,26 @@
   HostName = std.contract.from_predicate (fun s =>
     std.is_string s && std.string.is_match "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$" s),
 
-  # A role: what a session started from an environment should end up with.
+  # A toolset: one concern, after vix's yen-modules/envs/langs.nix. Secrets and hosts belong to the
+  # toolset that uses them, so a role only gets a secret by including something that needs it
+  # (vix: topology/secrets.nix + agent/invariants.nix `secrets-need-trusted`).
+  Toolset = {
+    description | String,
+    # nixpkgs attribute names
+    packages | Array NonEmpty,
+    # binaries the toolset promises; `role.<name>` fails to build if one is missing (vix: checks/infra.nix)
+    provides | Array NonEmpty,
+    # names of the secrets (environment variables) it uses. Values never live here.
+    secrets | Array EnvVarName | default = [],
+    # hosts it needs when the environment's network is "limited"
+    needs_hosts | Array HostName | default = [],
+  },
+
+  # A role: what a session started from an environment should end up with. main.ncl derives its
+  # tools, provides, secrets and needs_hosts from the toolsets.
   Role = {
     description | String,
-    # nixpkgs attribute names, installed into /nix/var/nix/profiles/fleetrc
-    tools | Array NonEmpty,
-    # names of the secrets (environment variables) this role may receive. Values never live here.
-    secrets | Array EnvVarName | default = [],
-    # hosts the role needs when its environment's network is "limited"
-    needs_hosts | Array HostName | default = [],
+    toolsets | Array NonEmpty,
   },
 
   Network = [| 'unrestricted, 'limited |],

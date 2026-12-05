@@ -73,6 +73,16 @@
         "releases.nixos.org",
         "github.com"
       ],
+      "provides": [
+        "git",
+        "jq",
+        "rg",
+        "fd",
+        "curl",
+        "htop",
+        "npins",
+        "nixfmt"
+      ],
       "secrets": [],
       "tools": [
         "git",
@@ -83,6 +93,10 @@
         "htop",
         "npins",
         "nixfmt"
+      ],
+      "toolsets": [
+        "base",
+        "pins"
       ]
     },
     "nix": {
@@ -91,7 +105,24 @@
         "cache.nixos.org",
         "channels.nixos.org",
         "releases.nixos.org",
-        "github.com"
+        "github.com",
+        "api.fly.io"
+      ],
+      "provides": [
+        "git",
+        "jq",
+        "rg",
+        "fd",
+        "curl",
+        "htop",
+        "npins",
+        "nixfmt",
+        "nickel",
+        "nls",
+        "nom",
+        "cachix",
+        "shellcheck",
+        "flyctl"
       ],
       "secrets": [
         "FLY_API_TOKEN"
@@ -109,8 +140,90 @@
         "nls",
         "nix-output-monitor",
         "cachix",
-        "shellcheck"
+        "shellcheck",
+        "flyctl"
+      ],
+      "toolsets": [
+        "base",
+        "pins",
+        "nix",
+        "fly"
       ]
+    }
+  },
+  "toolsets": {
+    "base": {
+      "description": "Everyday tools every session gets, and the hosts the fleetrc bootstrap itself uses.",
+      "needs_hosts": [
+        "cache.nixos.org",
+        "channels.nixos.org",
+        "releases.nixos.org",
+        "github.com"
+      ],
+      "packages": [
+        "git",
+        "jq",
+        "ripgrep",
+        "fd",
+        "curl",
+        "htop"
+      ],
+      "provides": [
+        "git",
+        "jq",
+        "rg",
+        "fd",
+        "curl",
+        "htop"
+      ],
+      "secrets": []
+    },
+    "fly": {
+      "description": "Deploy to Fly.io with flyctl.",
+      "needs_hosts": [
+        "api.fly.io"
+      ],
+      "packages": [
+        "flyctl"
+      ],
+      "provides": [
+        "flyctl"
+      ],
+      "secrets": [
+        "FLY_API_TOKEN"
+      ]
+    },
+    "nix": {
+      "description": "Nix and Nickel authoring: language server, build output, binary cache, shell lint.",
+      "needs_hosts": [],
+      "packages": [
+        "nickel",
+        "nls",
+        "nix-output-monitor",
+        "cachix",
+        "shellcheck"
+      ],
+      "provides": [
+        "nickel",
+        "nls",
+        "nom",
+        "cachix",
+        "shellcheck"
+      ],
+      "secrets": []
+    },
+    "pins": {
+      "description": "Pinning and formatting the Nix sources (npins, nixfmt).",
+      "needs_hosts": [],
+      "packages": [
+        "npins",
+        "nixfmt"
+      ],
+      "provides": [
+        "npins",
+        "nixfmt"
+      ],
+      "secrets": []
     }
   }
 }

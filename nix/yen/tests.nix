@@ -67,8 +67,9 @@ let
           // {
             role = "nix";
             network = "limited";
-            env_var_names = [ ];
+            env_var_names = [ "FLY_API_TOKEN" ];
             allowed_hosts = [
+              "api.fly.io"
               "cache.nixos.org"
               "releases.nixos.org"
               "github.com"
@@ -86,6 +87,32 @@ let
             "network-misses-role-host"
             "env:tight"
             "nethost:channels.nixos.org"
+          ]
+        ];
+      };
+    };
+    # a nix-role environment whose FLY_API_TOKEN was never saved
+    secret-missing = {
+      got = verdictOf (
+        withEnv "half" (
+          base
+          // {
+            role = "nix";
+            network = "unrestricted";
+            env_var_names = [ ];
+          }
+        )
+      );
+      want = {
+        ok = false;
+        incomplete = [ ];
+        errors = [ ];
+        violations = [
+          [
+            "bad"
+            "role-secret-missing"
+            "env:half"
+            "secret:FLY_API_TOKEN"
           ]
         ];
       };
