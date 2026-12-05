@@ -46,9 +46,12 @@
       "env_var_names": [],
       "has_setup_script": false,
       "id": "env_0178UhLCsp9VVvSZ1TtgtRWx",
-      "managed": false,
+      "managed": true,
       "network": "unrestricted",
-      "notes": []
+      "notes": [
+        "no setup script before fleetrc"
+      ],
+      "role": "base"
     },
     "xdgprobe": {
       "allow_package_managers": true,
