@@ -1,32 +1,57 @@
-# fleetrc entry point (no flakes). Pins live in ./npins (nixpkgs is a channel pin,
-# git pins use --submodules so they are fetched with git, never as GitHub tarballs).
+# fleetrc entry point (no flakes). Roles and environments are defined in fleet/*.ncl and exported
+# to generated/fleet.json by ./generate. Pins live in ./npins (nixpkgs is a channel pin; git pins
+# are fetched with git, never as GitHub tarballs).
 #
-#   nix-build -A roles.<role>.profile      packages for a session, no init        (option 1)
-#   nix-build -A roles.<role>.home         Home Manager activation package         (option 1)
-#   nix-build -A roles.<role>.hjem         Hjem standalone config (lighter than HM) (option 1)
-#   nix-build -A roles.<role>.nixos        NixOS container system (systemd)        (options 3, 4)
-#   nix-build -A roles.<role>.oci          OCI image of that system, docker-loadable (option 4)
+#   nix-build -A rc                        the `fleetrc` command the setup scripts run
+#   nix-build -A role.<role>               tool profile + fleetrc (what `fleetrc apply` installs)
+#   nix-build -A roles.<role>.profile      packages for a session, no init        (bin/rc profile)
+#   nix-build -A roles.<role>.home         Home Manager activation package         (bin/rc home)
+#   nix-build -A roles.<role>.hjem         Hjem standalone config                  (bin/rc hjem)
+#   nix-build -A roles.<role>.nixos        NixOS container system (systemd)        (bin/rc nspawn|docker)
+#   nix-build -A roles.<role>.oci          OCI image of that system, docker-loadable
+#   nix-build -A check                     Yen fleet rules (fails on any violation)
+#   nix-build -A tests                     each Yen rule fires on the mistake it exists for
+#   nix-shell -A shell                     Nickel, npins, jq, nixfmt, shellcheck
 {
   sources ? import ./npins,
   system ? builtins.currentSystem,
+  pkgs ? import sources.nixpkgs { inherit system; },
 }:
 let
-  pkgs = import sources.nixpkgs { inherit system; };
   inherit (pkgs) lib;
-  roleDefs = import ./roles { inherit pkgs; };
+  fleet = lib.importJSON ./generated/fleet.json;
+  extras = import ./roles { inherit pkgs; };
   hjemCli = pkgs.callPackage "${sources.hjem}/cli/package.nix" { };
   kiri = pkgs.callPackage ./pkgs/kiri.nix { src = sources.kiri; };
 
+  unknownExtras = lib.subtractLists (lib.attrNames fleet.roles) (lib.attrNames extras);
+
+  rc = pkgs.writeShellApplication {
+    name = "fleetrc";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.jq
+    ];
+    text = builtins.readFile ./nix/fleetrc.sh;
+  };
+
   mkRole =
-    name: def:
+    name: spec:
     let
-      packages = def.packages or [ ];
+      def = extras.${name} or { };
+      packages = map (attr: lib.getAttrFromPath (lib.splitString "." attr) pkgs) spec.tools;
 
       profile = pkgs.buildEnv {
         name = "fleetrc-${name}";
         paths = packages;
-        pathsToLink = [ "/bin" "/share" "/etc" "/lib" ];
+        pathsToLink = [
+          "/bin"
+          "/share"
+          "/etc"
+          "/lib"
+        ];
         ignoreCollisions = true;
+        passthru = { inherit spec; };
       };
 
       home =
@@ -56,7 +81,10 @@ let
         inherit system;
         modules = [
           ./nixos/container.nix
-          { networking.hostName = "fleetrc-${name}"; environment.systemPackages = packages; }
+          {
+            networking.hostName = "fleetrc-${name}";
+            environment.systemPackages = packages;
+          }
           (def.nixos or { })
         ];
       };
@@ -67,6 +95,7 @@ let
     {
       inherit
         name
+        spec
         packages
         profile
         home
@@ -76,8 +105,52 @@ let
         oci
         ;
     };
+
+  roles =
+    assert lib.assertMsg (
+      unknownExtras == [ ]
+    ) "roles/default.nix has extras for roles not in fleet/roles.ncl: ${toString unknownExtras}";
+    lib.mapAttrs mkRole fleet.roles;
+
+  # What `fleetrc apply <role>` installs: the role's tools plus the fleetrc command itself.
+  role = lib.mapAttrs (
+    name: r:
+    pkgs.buildEnv {
+      name = "fleetrc-role-${name}";
+      paths = [ rc ] ++ r.packages;
+      passthru.spec = r.spec;
+    }
+  ) roles;
+
+  yen = pkgs.callPackage ./nix/yen/check.nix {
+    yen = sources.yen;
+    inherit fleet;
+  };
 in
 {
-  inherit pkgs sources hjemCli kiri;
-  roles = lib.mapAttrs mkRole roleDefs;
+  inherit
+    pkgs
+    sources
+    hjemCli
+    kiri
+    fleet
+    rc
+    roles
+    role
+    ;
+  check = yen.drv;
+  tests = pkgs.callPackage ./nix/yen/tests.nix {
+    yen = sources.yen;
+    inherit fleet;
+  };
+  yenVerdict = yen.verdict;
+  shell = pkgs.mkShell {
+    packages = [
+      pkgs.nickel
+      pkgs.npins
+      pkgs.jq
+      pkgs.nixfmt
+      pkgs.shellcheck
+    ];
+  };
 }

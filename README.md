@@ -1,13 +1,48 @@
 # fleetrc
 
-One checked fleet for all Claude cloud environments: each environment gets a role, and its setup script bootstraps that role from this repo.
+All Claude cloud environments, managed as one checked fleet. Each environment gets a **role**. Its setup
+script is a small generated bootstrap that builds that role from this repo.
+
+| Term | Meaning |
+|---|---|
+| Environment | the saved claude.ai config (network, env var names, setup script). Deploying here needs the user's approval. |
+| Role | what fleetrc defines: tools, the secrets it may receive, the hosts it needs. One role can serve several environments. |
+| Session | a temporary container started from an environment. It re-applies the role every time it starts. |
+
+## Layout
+
+```
+fleet/schema.ncl         Nickel contracts: Role, Environment
+fleet/roles.ncl          roles: base, nix (tools, secrets, needed hosts)
+fleet/environments.ncl   inventory of all 5 environments (1 managed, 4 inventory-only)
+fleet/main.ncl           checks role references, generates every file below
+generated/fleet.json     data that Nix and Yen read
+generated/setup/*.sh     setup script for each managed environment
+.github/workflows/       CI (generated too): fleetrc.yml checks, build.yml builds and publishes roles
+roles/default.nix        Nix-only extras per role (NixOS module, Home Manager module, Hjem files)
+default.nix              flake-less entry: rc, role.<name>, roles.<name>.*, check, tests, shell
+bin/rc                   run a role in a session in one of five modes (below)
+nix/fleetrc.sh           the `fleetrc apply|status` command the setup scripts run
+nix/yen/                 Yen model (built from fleet.json), rules, rule tests
+npins/                   nixpkgs (channel pin); yen, hjem, home-manager, kiri (git pins)
+```
+
+## Workflow
+
+```bash
+nix-shell -A shell                  # nickel, npins, jq, nixfmt, shellcheck
+$EDITOR fleet/roles.ncl
+./generate                          # nickel export → generated/, CI
+nix-build -A check -A tests         # Yen rules hold; each rule fires on its mistake
+nix-build -A role.nix               # build a role
+npins update                        # move every pin to its latest revision
+```
+
+`./generate --check` fails when a committed generated file has drifted from `fleet/*.ncl`. CI runs it.
 
 ## Use a role in a session
 
-    git clone https://github.com/indeterminate-systems/000.02-fleetrc /opt/fleetrc
     /opt/fleetrc/bin/rc <role> [mode]
-
-Roles are defined in [roles/default.nix](roles/default.nix): `base` and `nix`.
 
 | mode | what you get | systemd services | time in a fresh session* |
 |---|---|---|---|
@@ -20,13 +55,52 @@ Roles are defined in [roles/default.nix](roles/default.nix): `base` and `nix`.
 \* Measured 2026-11-19 with a warm local store. Without the cache, the first build adds download time.
 
 **Cache:** `rc` uses `https://$FLEETRC_CACHE.cachix.org` (default `fleets`) automatically once it exists.
-CI ([.github/workflows/build.yml](.github/workflows/build.yml)) builds every role and pushes store paths
-to Cachix (needs the `CACHIX_AUTH_TOKEN` secret) and OCI images to `ghcr.io/<owner>/fleetrc-<role>`.
+CI (`build.yml`) builds every role and pushes store paths to Cachix (needs the `CACHIX_AUTH_TOKEN` secret)
+and OCI images to `ghcr.io/<owner>/fleetrc-<role>`.
 
-**Pins:** [npins](npins/sources.json). nixpkgs is a channel pin. Git pins are added with `--submodules` so npins
-fetches them with git, because cloud sessions block GitHub tarball downloads.
+**Pins:** [npins](npins/sources.json). nixpkgs is a channel pin. Git pins are fetched with git
+(`--submodules` or `--forge none`), because cloud sessions block GitHub tarball downloads.
 
-- [docs/kickoff.md](docs/kickoff.md): goal, terms, proposed stack, constraints, first steps
+## Yen rules (`nix/yen/rules.nix`)
+
+- **secret-not-in-role**: an environment holds a secret only if its role names it.
+- **network-misses-role-host**: on a `limited` network, every host the role needs is allowed.
+
+Inventory-only environments (`managed = false`) aren't checked until they get a role.
+
+## Bootstrap
+
+Each generated setup script uses the session's checkout of this repo (`./000.02-fleetrc`, cloned
+before setup runs). If there isn't one, it tries `git clone` into `/opt/fleetrc`. Then it runs
+`nix-build -A rc` and `fleetrc apply <role>`, which:
+
+- installs the role into `/nix/var/nix/profiles/fleetrc`
+- puts that profile on PATH by hooking `/etc/profile.d/fleetrc.sh` into the top of `/etc/bash.bashrc`
+- records the role in `/etc/fleetrc`
+
+The script **never fails the session**. On any problem it warns and exits 0. Setup scripts can't
+read secrets: `fleetrc status` checks at session time that the role's secrets are set.
+
+## Findings
+
+Tested 2026-11-20 on Nix-Portable unless noted.
+
+- Nickel 1.18.0 and npins 0.5.1 come from the nixpkgs channel cache.
+- `npins add git` on a github.com URL still auto-detects GitHub and fetches an archive tarball, which returns
+  403. Pass `--forge none`.
+- Yen (`vic/yen`) is builtins-only, so it evaluates flake-less from the git pin. Since Yen 1.0 (pinned
+  2026-12-05) the entry is `(import yen).eval [ modules ]`, the root kind is the built-in `yen.kinds.root`,
+  types live under `yen.types`, and a violation is a record whose `atom` is `[ "bad" <rule> <scope ids> ]`.
+- In Nickel, record fields are recursive: `{ repo = repo }` is infinite recursion. Give `let` bindings
+  names that differ from the fields.
+- organist is skipped. Its last real commit was 2024-10, and `nix-shell -A shell` covers the dev shell.
+- The repo is **private**, so a fresh `git clone` from a setup script only works when the session
+  already has the repo attached. To make every environment self-bootstrapping, either attach the repo to
+  the sessions or make it public.
+
+## More
+
+- [docs/kickoff.md](docs/kickoff.md): goal, terms, proposed stack, constraints
 - [docs/nix-portable-inventory.md](docs/nix-portable-inventory.md): what a cloud session actually has
 - [recipes/nixos-in-docker](recipes/nixos-in-docker): real NixOS (systemd PID 1) inside a session
 - [recipes/dungeon-git](recipes/dungeon-git): vic/dungeon over git, with the GitHub-tarball shim

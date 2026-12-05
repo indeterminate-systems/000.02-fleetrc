@@ -1,25 +1,11 @@
-# Each role: { packages = [ ... ]; home = <HM module>; nixos = <NixOS module>; }
-# home and nixos are optional.
+# Nix-only extras per role. Packages, secrets and hosts come from fleet/roles.ncl; a role named
+# here must exist there. Each entry may set:
+#   home     = <Home Manager module>
+#   nixos    = <NixOS module>
+#   hjemFiles = [ <Hjem manifest file entries> ]
 { pkgs }:
-let
-  base = with pkgs; [
-    git
-    jq
-    ripgrep
-    fd
-    curl
-    htop
-    npins
-    nixfmt
-  ];
-in
 {
-  base = {
-    packages = base;
-  };
-
   nix = {
-    packages = base ++ (with pkgs; [ nickel nls nix-output-monitor cachix ]);
     nixos = {
       services.openssh.enable = true;
     };
