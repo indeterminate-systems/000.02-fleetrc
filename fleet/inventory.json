@@ -1,0 +1,38 @@
+{
+  "captured_at": "2026-12-05",
+  "source": "get_environment, run by Claude from a Nix-Portable session (see .claude/commands/fleet-sync.md)",
+  "environments": {
+    "Default": {
+      "id": "env_01J2KSjw4r6Cngyn31NgY5AL",
+      "network": "unrestricted",
+      "env_var_names": [],
+      "has_setup_script": false
+    },
+    "Nix-Portable": {
+      "id": "env_01Hhrb1WTHn2DAKpFRkn652i",
+      "network": "unrestricted",
+      "env_var_names": ["FLY_API_TOKEN"],
+      "has_setup_script": true
+    },
+    "typst+Cloudflare": {
+      "id": "env_019PfPRc2Pnrbzka1N4TUPvX",
+      "network": "unrestricted",
+      "env_var_names": ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"],
+      "has_setup_script": false
+    },
+    "xD-dev": {
+      "id": "env_0178UhLCsp9VVvSZ1TtgtRWx",
+      "network": "unrestricted",
+      "env_var_names": [],
+      "has_setup_script": false
+    },
+    "xdgprobe": {
+      "id": "env_01Jz5dR5Q5GMbQMGPFav42yL",
+      "network": "limited",
+      "allowed_hosts": [],
+      "allow_package_managers": true,
+      "env_var_names": ["XDGPROBE"],
+      "has_setup_script": false
+    }
+  }
+}

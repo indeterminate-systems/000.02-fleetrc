@@ -31,6 +31,7 @@
     allow_package_managers | Bool | default = true,
     # env var NAMES actually saved on the environment (from get_environment; values are never read)
     env_var_names | Array EnvVarName | default = [],
+    has_setup_script | Bool | default = false,
     notes | Array String | default = [],
   },
 }

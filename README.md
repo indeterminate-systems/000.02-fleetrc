@@ -14,7 +14,8 @@ script is a small generated bootstrap that builds that role from this repo.
 ```
 fleet/schema.ncl         Nickel contracts: Role, Environment
 fleet/roles.ncl          roles: base, nix (tools, secrets, needed hosts)
-fleet/environments.ncl   inventory of all 5 environments (1 managed, 4 inventory-only)
+fleet/inventory.json     what claude.ai has: ids, network, variable names (written by fleet sync)
+fleet/environments.ncl   what we intend per environment: role, managed, notes (1 managed, 4 inventory-only)
 fleet/main.ncl           checks role references, generates every file below
 generated/fleet.json     data that Nix and Yen read
 generated/setup/*.sh     setup script for each managed environment
@@ -22,7 +23,9 @@ generated/setup/*.sh     setup script for each managed environment
 roles/default.nix        Nix-only extras per role (NixOS module, Home Manager module, Hjem files)
 default.nix              flake-less entry: rc, role.<name>, roles.<name>.*, check, tests, shell
 bin/rc                   run a role in a session in one of five modes (below)
-nix/fleetrc.sh           the `fleetrc apply|status` command the setup scripts run
+nix/fleetrc.sh           the `fleetrc apply|status|snapshot|restore` command
+templates/               .claude settings and CLAUDE.md starting points for sessions
+.claude/commands/        /fleet-sync: refresh fleet/inventory.json from the live settings
 nix/yen/                 Yen model (built from fleet.json), rules, rule tests
 npins/                   nixpkgs (channel pin); yen, hjem, home-manager, kiri (git pins)
 ```
@@ -67,6 +70,35 @@ and OCI images to `ghcr.io/<owner>/fleetrc-<role>`.
 - **network-misses-role-host**: on a `limited` network, every host the role needs is allowed.
 
 Inventory-only environments (`managed = false`) aren't checked until they get a role.
+
+## Fleet sync
+
+Two directions, because a sandbox has two kinds of state.
+
+**Settings (claude.ai → repo).** Run `/fleet-sync` in a Claude Code session with this repo. Claude reads
+every cloud environment with its environment tools (no shell command can), rewrites
+`fleet/inventory.json` with names and ids only, regenerates, runs the Yen checks, and opens a PR with
+the drift: new or removed environments, network changes, new variable names (a variable that its role
+doesn't name fails `secret-not-in-role`), and setup-script drift. Pushing a generated setup script back
+to claude.ai is `update_environment`, which always asks you first.
+
+**Live state (session → state repo → session).**
+
+```bash
+fleetrc snapshot [<state-repo>] [--env NAME] [--transcripts] [--commit]
+fleetrc restore  <state-repo>/snapshots/<env>/<time>-<session>
+```
+
+The state repo is [indeterminate-systems/mirrord-environments](https://github.com/indeterminate-systems/mirrord-environments):
+by default `fleetrc snapshot` writes to `$FLEETRC_STATE`, else to the session's `mirrord-environments` checkout.
+Attach that repo to a session to snapshot from it. A snapshot keeps, for every git checkout under `$FLEETRC_WORKSPACE` (default `/home/user`): unpushed
+commits as a git bundle, uncommitted changes as a patch, and untracked files (up to 5 MB each). It also
+keeps `fleetrc status`, the Nix profiles' contents, toolchain versions, and Claude's memory and settings
+from `~/.claude` (session transcripts only with `--transcripts`). Before keeping anything it searches
+every file, and every unpushed commit, for the values of the session's secret-looking variables
+(`*TOKEN*`, `*SECRET*`, `*API_KEY*`, ...). One hit discards the snapshot. `restore` fast-forwards to the
+saved commits (or puts them on a `fleetrc-restored-<time>` branch if the checkout moved on), re-applies
+the patch with `--3way`, and copies untracked files and memory back without overwriting anything.
 
 ## Bootstrap
 
