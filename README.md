@@ -85,11 +85,13 @@ to claude.ai is `update_environment`, which always asks you first.
 **Live state (session → state repo → session).**
 
 ```bash
-fleetrc snapshot <state-repo> [--env NAME] [--transcripts] [--commit]
+fleetrc snapshot [<state-repo>] [--env NAME] [--transcripts] [--commit]
 fleetrc restore  <state-repo>/snapshots/<env>/<time>-<session>
 ```
 
-A snapshot keeps, for every git checkout under `$FLEETRC_WORKSPACE` (default `/home/user`): unpushed
+The state repo is [indeterminate-systems/mirrord-environments](https://github.com/indeterminate-systems/mirrord-environments):
+by default `fleetrc snapshot` writes to `$FLEETRC_STATE`, else to the session's `mirrord-environments` checkout.
+Attach that repo to a session to snapshot from it. A snapshot keeps, for every git checkout under `$FLEETRC_WORKSPACE` (default `/home/user`): unpushed
 commits as a git bundle, uncommitted changes as a patch, and untracked files (up to 5 MB each). It also
 keeps `fleetrc status`, the Nix profiles' contents, toolchain versions, and Claude's memory and settings
 from `~/.claude` (session transcripts only with `--transcripts`). Before keeping anything it searches

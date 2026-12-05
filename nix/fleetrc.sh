@@ -2,8 +2,9 @@
 # fleetrc: apply a role to this box, report what it has, or carry its live state across sessions.
 #   fleetrc apply <role>          build role.<role> from $FLEETRC_SRC (default: cwd) and install it
 #   fleetrc status                show the applied role, its tools and which of its secrets are set
-#   fleetrc snapshot <store> [--env NAME] [--transcripts] [--commit]
+#   fleetrc snapshot [<store>] [--env NAME] [--transcripts] [--commit]
 #                                 copy this session's live state into <store>/snapshots/<env>/<time>/
+#                                 (store default: $FLEETRC_STATE, else $FLEETRC_WORKSPACE/mirrord-environments)
 #   fleetrc restore <snapshot>    put a snapshot's work back into this session's checkouts
 profile=/nix/var/nix/profiles/fleetrc
 state=/etc/fleetrc
@@ -54,6 +55,7 @@ status() {
 # Before anything is kept, every file is scanned for the values of this session's secret-looking
 # environment variables. One hit deletes the snapshot and fails, naming the variable, not the value.
 workspace=${FLEETRC_WORKSPACE:-/home/user}
+default_store=${FLEETRC_STATE:-$workspace/mirrord-environments}
 max_file=${FLEETRC_MAX_FILE:-5000000}
 
 # Text views of everything in a snapshot for the secret scan. A bundle holds only the unpushed
@@ -130,7 +132,9 @@ snapshot() {
     esac
     shift
   done
-  [ -n "$store" ] || die "usage: fleetrc snapshot <store> [--env NAME] [--transcripts] [--commit]"
+  [ -n "$store" ] || store=$default_store
+  [ -d "$store/.git" ] || die "no state repo at $store (attach indeterminate-systems/mirrord-environments, or pass <store>)"
+  store=$(realpath "$store")
   [ -n "$env" ] || env=$(cat "$state/role" 2>/dev/null || echo unmanaged)
   env=$(echo "$env" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-|-$//g')
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
@@ -158,6 +162,7 @@ snapshot() {
   for repo in "$workspace"/*/ "$workspace"/*/*/; do
     [ -d "$repo/.git" ] || continue
     repo=${repo%/}
+    [ "$(realpath "$repo")" = "$store" ] && continue   # the state repo itself is not work to save
     name=${repo#"$workspace"/}
     snapshot_repo "$repo" "$dir/repos/${name//\//__}"
   done
