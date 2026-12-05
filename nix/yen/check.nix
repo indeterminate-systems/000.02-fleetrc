@@ -7,15 +7,16 @@
   runCommand,
 }:
 let
-  result = (import yen).lib.eval {
-    imports = [
+  result = (import yen).eval {
+    modules = [
       (import ./model.nix fleet)
       ./rules.nix
     ]
     ++ extraModules;
   };
   verdict = {
-    inherit (result.check) ok violations incomplete;
+    inherit (result.check) ok incomplete;
+    violations = map (v: { inherit (v) invariant at; }) result.check.violations;
     errors = map (e: e.code or e) result.errors;
   };
   json = builtins.toJSON verdict;

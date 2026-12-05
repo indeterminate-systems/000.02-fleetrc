@@ -50,12 +50,13 @@ let
         incomplete = [ ];
         errors = [ ];
         violations = [
-          [
-            "bad"
-            "secret-not-in-role"
-            "fleet:main/env:leaky"
-            "fleet:main/secret:CLOUDFLARE_API_TOKEN"
-          ]
+          {
+            invariant = "secret-not-in-role";
+            at = [
+              "env:leaky"
+              "secret:CLOUDFLARE_API_TOKEN"
+            ];
+          }
         ];
       };
     };
@@ -81,12 +82,13 @@ let
         incomplete = [ ];
         errors = [ ];
         violations = [
-          [
-            "bad"
-            "network-misses-role-host"
-            "fleet:main/env:tight"
-            "fleet:main/nethost:api.cloudflare.com"
-          ]
+          {
+            invariant = "network-misses-role-host";
+            at = [
+              "env:tight"
+              "nethost:api.cloudflare.com"
+            ];
+          }
         ];
       };
     };

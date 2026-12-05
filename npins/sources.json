@@ -7,6 +7,18 @@
       "url": "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1122823.04906337b6d5/nixexprs.tar.xz",
       "hash": "sha256-vJoAj1xon3Mhfc8FZ5uBrPyZee9Eqa05gG/taXv6iZ8="
     },
+    "vix": {
+      "type": "Git",
+      "repository": {
+        "type": "Git",
+        "url": "https://github.com/vic/vix.git"
+      },
+      "branch": "yen",
+      "submodules": false,
+      "revision": "d9dbe5689ad19f439e840b68e1470ab1eb30ba63",
+      "url": null,
+      "hash": "sha256-IK9YAe2cYF7SaSSY6n9g9uHS3Xx2MQWKMU42bbd5Wus="
+    },
     "yen": {
       "type": "Git",
       "repository": {
@@ -15,9 +27,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "b2a64e9246b7861c07afd18bfe9adb43530a770a",
+      "revision": "9be3e3f1e7d414d215bc4ffcfdfe6442bf31ff37",
       "url": null,
-      "hash": "sha256-UEfwBosL9rVlryuqKd7IlJKUJA546sMTTaxV3vhX594="
+      "hash": "sha256-ytx19aBOC8ZUyFk44RztM5EMpiW1inCBdTj4pC/KVGg="
     }
   },
   "version": 8

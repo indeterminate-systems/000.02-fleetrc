@@ -22,7 +22,7 @@ generated/setup/*.sh     setup script for each managed environment
 default.nix              flake-less entry: role.<name>, rc, check, tests, shell
 nix/fleetrc.sh           the `fleetrc apply|status` command
 nix/yen/                 Yen model (built from fleet.json), rules, rule tests
-npins/                   nixpkgs (channel pin) and yen (git pin, --forge none)
+npins/                   nixpkgs (channel pin); yen, and vix@yen as a reference fleet (git pins, --forge none)
 ```
 
 ## Workflow
@@ -62,8 +62,10 @@ read secrets: `fleetrc status` checks at session time that the role's secrets ar
 - Nickel 1.18.0 and npins 0.5.1 come from the nixpkgs channel cache.
 - `npins add git` on a github.com URL still auto-detects GitHub and fetches an archive tarball, which returns
   403. Pass `--forge none`.
-- Yen (`vic/yen`) is builtins-only, so it evaluates flake-less from the git pin. Use `lib.eval`, not
-  `mkFlake`, and don't pass `lib` unless a module reads it (`unread-sink` error).
+- Yen (`vic/yen`) is builtins-only, so it evaluates flake-less from the git pin. Since its 2026-11-27
+  rewrite the entry point is `(import yen).eval { modules = [ ... ]; }`. Type helpers are `yen.types.*`
+  (there is no `enum`; use `yen.types.is`), the root kind is `yen.kinds.root`, and
+  `check.violations` are records `{ invariant; at; atom; }`. The rule syntax (`bad`/`pos`/`neg`) didn't change.
 - In Nickel, record fields are recursive: `{ repo = repo }` is infinite recursion. Give `let` bindings
   names that differ from the fields.
 - organist is skipped. Its last real commit was 2024-10, and `nix-shell -A shell` covers the dev shell.

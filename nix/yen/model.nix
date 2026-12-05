@@ -45,7 +45,7 @@ let
     );
 in
 {
-  yen.kinds.fleet.spawns = {
+  yen.kinds.root.spawns = {
     role = _: yen.role;
     env = _: yen.env;
     secret = _: yen.secret;
@@ -54,20 +54,16 @@ in
   yen.kinds.secret = { };
   yen.kinds.nethost = { };
   yen.kinds.role.fields = {
-    secrets = yen.lib.listOf yen.kinds.secret;
-    needs = yen.lib.listOf yen.kinds.nethost;
+    secrets = yen.types.listOf yen.kinds.secret;
+    needs = yen.types.listOf yen.kinds.nethost;
   };
   yen.kinds.env.fields = {
     role = yen.kinds.role;
-    network = yen.lib.enum [
-      "unrestricted"
-      "limited"
-    ];
-    secrets = yen.lib.listOf yen.kinds.secret;
-    allows = yen.lib.listOf yen.kinds.nethost;
+    network = yen.types.is (v: v == "unrestricted" || v == "limited") "\"unrestricted\" or \"limited\"";
+    secrets = yen.types.listOf yen.kinds.secret;
+    allows = yen.types.listOf yen.kinds.nethost;
   };
 
-  yen.fleet.main = { };
   yen.secret = named allSecrets { };
   yen.nethost = named allHosts { };
   yen.role = mapAttrs (_: r: {
