@@ -89,8 +89,9 @@ fleetrc snapshot [<state-repo>] [--env NAME] [--transcripts] [--commit]
 fleetrc restore  <state-repo>/snapshots/<env>/<time>-<session>
 ```
 
-The state repo is [indeterminate-systems/mirrord-environments](https://github.com/indeterminate-systems/mirrord-environments):
-by default `fleetrc snapshot` writes to `$FLEETRC_STATE`, else to the session's `mirrord-environments` checkout.
+The state repo is [indeterminate-systems/fleetrc-sync-store](https://github.com/indeterminate-systems/fleetrc-sync-store)
+(formerly `mirrord-environments`): by default `fleetrc snapshot` writes to `$FLEETRC_STATE`, else to the
+session's `fleetrc-sync-store` checkout (or a `mirrord-environments` one).
 Attach that repo to a session to snapshot from it. A snapshot keeps, for every git checkout under `$FLEETRC_WORKSPACE` (default `/home/user`): unpushed
 commits as a git bundle, uncommitted changes as a patch, and untracked files (up to 5 MB each). It also
 keeps `fleetrc status`, the Nix profiles' contents, toolchain versions, and Claude's memory and settings
