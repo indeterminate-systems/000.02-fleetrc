@@ -12,11 +12,23 @@ let
   inherit (pkgs) lib;
   fleet = lib.importJSON ./generated/fleet.json;
 
+  # A role's profile. It fails to build if a binary one of its toolsets promises is missing
+  # (fleetrc's take on vix's checks/infra.nix: model facts verified against the built thing).
   role = lib.mapAttrs (
     name: r:
     pkgs.buildEnv {
       name = "fleetrc-role-${name}";
       paths = [ rc ] ++ map (attr: lib.getAttrFromPath (lib.splitString "." attr) pkgs) r.tools;
+      postBuild = ''
+        missing=""
+        for b in ${lib.escapeShellArgs r.provides}; do
+          [ -x "$out/bin/$b" ] || missing="$missing $b"
+        done
+        if [ -n "$missing" ]; then
+          echo "fleetrc: role ${name} does not provide:$missing" >&2
+          exit 1
+        fi
+      '';
       passthru.spec = r;
     }
   ) fleet.roles;

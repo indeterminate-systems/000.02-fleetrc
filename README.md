@@ -6,14 +6,16 @@ script is a small generated bootstrap that builds that role from this repo.
 | Term | Meaning |
 |---|---|
 | Environment | the saved claude.ai config (network, env var names, setup script). Deploying here needs the user's approval. |
-| Role | what fleetrc defines: tools, the secrets it may receive, the hosts it needs. One role can serve several environments. |
+| Toolset | one concern: packages, the binaries it promises, the secrets and hosts it uses. |
+| Role | a list of toolsets. Its tools, secrets and hosts are derived from them. One role can serve several environments. |
 | Session | a temporary container started from an environment. It re-applies the role every time it starts. |
 
 ## Layout
 
 ```
-fleet/schema.ncl         Nickel contracts: Role, Environment
-fleet/roles.ncl          roles: nix, typst-cloudflare
+fleet/schema.ncl         Nickel contracts: Toolset, Role, Environment
+fleet/toolsets.ncl       toolsets: base, nix, nickel, node, typst, cloudflare, fly
+fleet/roles.ncl          roles as lists of toolsets: nix, typst-cloudflare
 fleet/environments.ncl   inventory of all 5 environments (2 managed, 3 inventory-only)
 fleet/main.ncl           checks role references, generates every file below
 generated/fleet.json     data that Nix and Yen read
@@ -39,10 +41,24 @@ nix-build -A role.nix               # build a role
 
 ## Yen rules (`nix/yen/rules.nix`)
 
-- **secret-not-in-role**: an environment holds a secret only if its role names it.
+Derived relations `role-secret` / `role-needs`: a role has a secret or needs a host when one of its toolsets does.
+
+- **secret-not-in-role**: an environment holds a secret only if a toolset of its role uses it.
+- **role-secret-missing**: every secret the role's toolsets use is saved on the environment.
 - **network-misses-role-host**: on a `limited` network, every host the role needs is allowed.
 
-Inventory-only environments (`managed = false`) aren't checked until they get a role.
+Inventory-only environments (`managed = false`) aren't checked until they get a role. A role also
+fails to *build* if a binary one of its toolsets `provides` is missing from the profile.
+
+### Borrowed from vix (`npins` pin `vix`, branch `yen`, `yen-modules/`)
+
+The patterns are adopted, not the code, because those modules need flake inputs and home-manager or NixOS:
+
+- `envs/langs.nix`: dev environments built from ref-typed toolsets, not string lists → `toolsets.ncl` and the Yen `toolset` kind
+- `topology/secrets.nix` + `agent/invariants.nix` (`secrets-need-trusted`): secrets are data, and a secret only reaches a place that uses it → secrets live on toolsets
+- `agent/invariants.nix` `yen.relations`: invariants over derived relations → `role-secret`, `role-needs`
+- `checks/infra.nix`: model facts checked against what was built → the `provides` check in each role build
+- package picks for `nix` and `node` from `envs/langs.nix` and `user/dev/*.nix`
 
 ## Bootstrap
 

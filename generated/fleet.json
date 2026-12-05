@@ -65,20 +65,45 @@
       "description": "Nix work: building roles, pins, Nickel, NixOS-in-Docker experiments.",
       "needs_hosts": [
         "cache.nixos.org",
-        "channels.nixos.org",
         "releases.nixos.org",
-        "github.com"
+        "github.com",
+        "channels.nixos.org",
+        "api.fly.io"
+      ],
+      "provides": [
+        "git",
+        "jq",
+        "npins",
+        "nixfmt",
+        "nixd",
+        "nil",
+        "statix",
+        "deadnix",
+        "shellcheck",
+        "nickel",
+        "flyctl"
       ],
       "secrets": [
         "FLY_API_TOKEN"
       ],
       "tools": [
-        "nickel",
-        "npins",
-        "jq",
         "git",
+        "jq",
+        "npins",
         "nixfmt",
-        "shellcheck"
+        "nixd",
+        "nil",
+        "statix",
+        "deadnix",
+        "shellcheck",
+        "nickel",
+        "flyctl"
+      ],
+      "toolsets": [
+        "base",
+        "nix",
+        "nickel",
+        "fly"
       ]
     },
     "typst-cloudflare": {
@@ -87,19 +112,156 @@
         "cache.nixos.org",
         "releases.nixos.org",
         "github.com",
+        "packages.typst.org",
+        "registry.npmjs.org",
         "api.cloudflare.com"
+      ],
+      "provides": [
+        "git",
+        "jq",
+        "typst",
+        "node",
+        "npm",
+        "pnpm",
+        "tsc",
+        "wrangler"
       ],
       "secrets": [
         "CLOUDFLARE_ACCOUNT_ID",
         "CLOUDFLARE_API_TOKEN"
       ],
       "tools": [
-        "typst",
-        "wrangler",
-        "nodejs",
+        "git",
         "jq",
-        "git"
+        "typst",
+        "nodejs",
+        "pnpm",
+        "typescript",
+        "wrangler"
+      ],
+      "toolsets": [
+        "base",
+        "typst",
+        "node",
+        "cloudflare"
       ]
+    }
+  },
+  "toolsets": {
+    "base": {
+      "description": "Always present: version control, JSON, and the hosts the fleetrc bootstrap itself uses.",
+      "needs_hosts": [
+        "cache.nixos.org",
+        "releases.nixos.org",
+        "github.com"
+      ],
+      "packages": [
+        "git",
+        "jq"
+      ],
+      "provides": [
+        "git",
+        "jq"
+      ],
+      "secrets": []
+    },
+    "cloudflare": {
+      "description": "Deploy to Cloudflare with wrangler.",
+      "needs_hosts": [
+        "api.cloudflare.com"
+      ],
+      "packages": [
+        "wrangler"
+      ],
+      "provides": [
+        "wrangler"
+      ],
+      "secrets": [
+        "CLOUDFLARE_ACCOUNT_ID",
+        "CLOUDFLARE_API_TOKEN"
+      ]
+    },
+    "fly": {
+      "description": "Deploy to Fly.io with flyctl.",
+      "needs_hosts": [
+        "api.fly.io"
+      ],
+      "packages": [
+        "flyctl"
+      ],
+      "provides": [
+        "flyctl"
+      ],
+      "secrets": [
+        "FLY_API_TOKEN"
+      ]
+    },
+    "nickel": {
+      "description": "Nickel, the language fleet/*.ncl is written in.",
+      "needs_hosts": [],
+      "packages": [
+        "nickel"
+      ],
+      "provides": [
+        "nickel"
+      ],
+      "secrets": []
+    },
+    "nix": {
+      "description": "Nix authoring: pins, formatting, linting, language servers (vix envs/langs.nix `nix`).",
+      "needs_hosts": [
+        "channels.nixos.org"
+      ],
+      "packages": [
+        "npins",
+        "nixfmt",
+        "nixd",
+        "nil",
+        "statix",
+        "deadnix",
+        "shellcheck"
+      ],
+      "provides": [
+        "npins",
+        "nixfmt",
+        "nixd",
+        "nil",
+        "statix",
+        "deadnix",
+        "shellcheck"
+      ],
+      "secrets": []
+    },
+    "node": {
+      "description": "Node toolchain (vix envs/langs.nix `node`, without yarn/bun).",
+      "needs_hosts": [
+        "registry.npmjs.org"
+      ],
+      "packages": [
+        "nodejs",
+        "pnpm",
+        "typescript"
+      ],
+      "provides": [
+        "node",
+        "npm",
+        "pnpm",
+        "tsc"
+      ],
+      "secrets": []
+    },
+    "typst": {
+      "description": "Typst document compiler.",
+      "needs_hosts": [
+        "packages.typst.org"
+      ],
+      "packages": [
+        "typst"
+      ],
+      "provides": [
+        "typst"
+      ],
+      "secrets": []
     }
   }
 }

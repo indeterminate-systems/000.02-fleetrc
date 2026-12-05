@@ -1,10 +1,40 @@
 # Fleet rules. Each is a mistake no single environment can see on its own.
+# Derived relations first (vix: agent/invariants.nix `yen.relations`), then the invariants over them.
 { yen, ... }:
 let
-  inherit (yen.facts) env role;
+  inherit (yen.facts) env role toolset;
+  inherit (yen.relations) role-secret role-needs;
 in
 {
-  # A secret is saved on an environment only if that environment's role names it.
+  # a role holds a secret / needs a host when one of its toolsets does
+  yen.relations.role-secret =
+    {
+      R,
+      S,
+      T,
+    }:
+    {
+      head = role-secret R S;
+      pos = [
+        (role.toolsets R T)
+        (toolset.secrets T S)
+      ];
+    };
+  yen.relations.role-needs =
+    {
+      R,
+      H,
+      T,
+    }:
+    {
+      head = role-needs R H;
+      pos = [
+        (role.toolsets R T)
+        (toolset.needs T H)
+      ];
+    };
+
+  # A secret is saved on an environment only if a toolset of its role uses it.
   yen.invariants.secret-not-in-role =
     {
       E,
@@ -20,7 +50,26 @@ in
         (env.secrets E S)
         (env.role E R)
       ];
-      neg = [ (role.secrets R S) ];
+      neg = [ (role-secret R S) ];
+    };
+
+  # Every secret a role's toolsets use is saved on the environment (the reverse direction).
+  yen.invariants.role-secret-missing =
+    {
+      E,
+      S,
+      R,
+    }:
+    {
+      bad = [
+        E
+        S
+      ];
+      pos = [
+        (env.role E R)
+        (role-secret R S)
+      ];
+      neg = [ (env.secrets E S) ];
     };
 
   # On a limited network, every host the role needs is on the environment's allowlist.
@@ -38,7 +87,7 @@ in
       pos = [
         (env.network E "limited")
         (env.role E R)
-        (role.needs R H)
+        (role-needs R H)
       ];
       neg = [ (env.allows E H) ];
     };

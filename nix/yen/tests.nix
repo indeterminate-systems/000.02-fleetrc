@@ -68,11 +68,16 @@ let
           // {
             role = "typst-cloudflare";
             network = "limited";
-            env_var_names = [ ];
+            env_var_names = [
+              "CLOUDFLARE_ACCOUNT_ID"
+              "CLOUDFLARE_API_TOKEN"
+            ];
             allowed_hosts = [
               "cache.nixos.org"
               "releases.nixos.org"
               "github.com"
+              "packages.typst.org"
+              "registry.npmjs.org"
             ];
           }
         )
@@ -87,6 +92,33 @@ let
             at = [
               "env:tight"
               "nethost:api.cloudflare.com"
+            ];
+          }
+        ];
+      };
+    };
+    # a typst-cloudflare environment that never got its account id
+    secret-missing = {
+      got = verdictOf (
+        withEnv "half" (
+          base
+          // {
+            role = "typst-cloudflare";
+            network = "unrestricted";
+            env_var_names = [ "CLOUDFLARE_API_TOKEN" ];
+          }
+        )
+      );
+      want = {
+        ok = false;
+        incomplete = [ ];
+        errors = [ ];
+        violations = [
+          {
+            invariant = "role-secret-missing";
+            at = [
+              "env:half"
+              "secret:CLOUDFLARE_ACCOUNT_ID"
             ];
           }
         ];
