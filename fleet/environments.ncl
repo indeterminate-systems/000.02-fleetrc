@@ -17,7 +17,11 @@ let intent = {
   },
   # Its role was removed (PR #2), so it is inventory-only until it gets a new one.
   "typst+Cloudflare" = { managed = false },
-  "xD-dev" = { managed = false },
+  "xD-dev" = {
+    role = "base",
+    # No variables, unrestricted network: the base role needs no secrets and no extra hosts.
+    notes = ["no setup script before fleetrc"],
+  },
   "xdgprobe" = { managed = false },
   "Default" = { managed = false },
 } in
