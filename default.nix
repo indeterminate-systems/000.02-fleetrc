@@ -125,6 +125,8 @@ let
       # fail the build if a binary one of the role's toolsets promises is missing
       # (vix checks/infra.nix: model facts verified against what was built)
       postBuild = ''
+        # the role's spec travels with it, so `fleetrc apply --path` needs no evaluation
+        cp ${pkgs.writeText "fleetrc-spec-${name}.json" (builtins.toJSON r.spec)} $out/fleetrc-spec.json
         missing=""
         for b in ${lib.escapeShellArgs r.spec.provides}; do
           [ -x "$out/bin/$b" ] || missing="$missing $b"

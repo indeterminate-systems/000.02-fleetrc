@@ -7,12 +7,12 @@
 #   home     build the Home Manager activation package (activate it yourself)
 #   nspawn   boot the role's NixOS with systemd-nspawn (systemd PID 1, no Docker)
 #   docker   boot the role's NixOS from its OCI image (pulls ghcr.io if published, else builds)
-# Env: FLEETRC_CACHE (default fleets), FLEETRC_REGISTRY (default ghcr.io/indeterminate-systems)
+# Env: FLEETRC_CACHE (default fleetrc), FLEETRC_REGISTRY (default ghcr.io/indeterminate-systems)
 set -euo pipefail
 ROLE=${1:?usage: rc <role> [profile|hjem|home|nspawn|docker]}
 MODE=${2:-profile}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-CACHE=${FLEETRC_CACHE:-fleets}
+CACHE=${FLEETRC_CACHE:-fleetrc}
 REGISTRY=${FLEETRC_REGISTRY:-ghcr.io/indeterminate-systems}
 STATE=/var/lib/fleetrc
 mkdir -p "$STATE"

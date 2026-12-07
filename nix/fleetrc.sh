@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # fleetrc: apply a role to this box, report what it has, or carry its live state across sessions.
-#   fleetrc apply <role>          build role.<role> from $FLEETRC_SRC (default: cwd) and install it
+#   fleetrc apply <role> [--path P]  build role.<role> from $FLEETRC_SRC (default: cwd), or take the
+#                                 already-downloaded store path P, and install it
 #   fleetrc status                show the applied role, its tools and which of its secrets are set
 #   fleetrc snapshot [<store>] [--env NAME] [--transcripts] [--commit]
 #                                 copy this session's live state into <store>/snapshots/<env>/<time>/
@@ -13,13 +14,19 @@ src=${FLEETRC_SRC:-$PWD}
 die() { echo "fleetrc: $*" >&2; exit 1; }
 
 apply() {
-  local role=$1 out
-  [ -f "$src/default.nix" ] || die "no fleetrc checkout at $src (set FLEETRC_SRC)"
-  out=$(nix-build --no-out-link "$src" -A "role.$role") || die "unknown or broken role: $role"
+  local role=${1:?usage: fleetrc apply <role> [--path <store path>]} out
+  if [ "${2:-}" = --path ]; then
+    # a role already in the store (downloaded from the cache): nothing to build or evaluate
+    out=${3:?--path needs a store path}
+  else
+    [ -f "$src/default.nix" ] || die "no fleetrc checkout at $src (set FLEETRC_SRC)"
+    out=$(nix-build --no-out-link "$src" -A "role.$role") || die "unknown or broken role: $role"
+  fi
+  [ -f "$out/fleetrc-spec.json" ] || die "$out is not a fleetrc role (no fleetrc-spec.json)"
   nix-env -p "$profile" --set "$out" >/dev/null
   mkdir -p "$state" /etc/profile.d
   echo "$role" > "$state/role"
-  nix-instantiate --eval --json --strict "$src" -A "role.$role.spec" > "$state/spec.json"
+  cp "$out/fleetrc-spec.json" "$state/spec.json"
   # shellcheck disable=SC2016 # $PATH must expand at login, not now
   printf 'export PATH=%s/bin:$PATH\n' "$profile" > /etc/profile.d/fleetrc.sh
   # Claude's shell snapshot comes from /etc/bash.bashrc. Hook in at the top, like the Nix installer,
@@ -246,9 +253,10 @@ restore() {
 }
 
 case "${1:-}" in
-  apply) [ $# -eq 2 ] || die "usage: fleetrc apply <role>"; apply "$2" ;;
+  apply) [ $# -eq 2 ] || { [ $# -eq 4 ] && [ "$3" = --path ]; } || die "usage: fleetrc apply <role> [--path <store path>]"
+    shift; apply "$@" ;;
   status) status ;;
   snapshot) shift; snapshot "$@" ;;
   restore) [ $# -eq 2 ] || die "usage: fleetrc restore <snapshot-dir>"; restore "$2" ;;
-  *) die "usage: fleetrc apply <role> | status | snapshot <store> [...] | restore <snapshot-dir>" ;;
+  *) die "usage: fleetrc apply <role> [--path <store path>] | status | snapshot <store> [...] | restore <snapshot-dir>" ;;
 esac

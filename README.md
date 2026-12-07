@@ -58,9 +58,13 @@ npins update                        # move every pin to its latest revision
 
 \* Measured 2026-11-19 with a warm local store. Without the cache, the first build adds download time.
 
-**Cache:** `rc` uses `https://$FLEETRC_CACHE.cachix.org` (default `fleets`) automatically once it exists.
-CI (`build.yml`) builds every role and pushes store paths to Cachix (needs the `CACHIX_AUTH_TOKEN` secret)
-and OCI images to `ghcr.io/<owner>/fleetrc-<role>`.
+**Cache:** CI (`build.yml`) builds every role and pushes it to the public Cachix cache
+[`fleetrc`](https://fleetrc.cachix.org) (needs the `CACHIX_AUTH_TOKEN` secret). On main it also pins each
+role as `role-<name>`. A setup script downloads that pin by store path and runs
+`fleetrc apply <role> --path <path>`, so a session needs no fleetrc checkout and never evaluates Nix
+(cloud sessions can't download GitHub tarballs, which flake inputs and many pins need). Only if the pin
+is missing does it build from a checkout. `rc` uses the same cache (`$FLEETRC_CACHE`, default `fleetrc`).
+OCI images go to `ghcr.io/<owner>/fleetrc-<role>`.
 
 **Pins:** [npins](npins/sources.json). nixpkgs is a channel pin. Git pins are fetched with git
 (`--submodules` or `--forge none`), because cloud sessions block GitHub tarball downloads.
@@ -114,9 +118,10 @@ the patch with `--3way`, and copies untracked files and memory back without over
 
 ## Bootstrap
 
-Each generated setup script uses the session's checkout of this repo (`./000.02-fleetrc`, cloned
-before setup runs). If there isn't one, it tries `git clone` into `/opt/fleetrc`. Then it runs
-`nix-build -A rc` and `fleetrc apply <role>`, which:
+Each generated setup script first downloads the role's pin from the cache (above). If the role isn't
+pinned yet, it uses the session's checkout of this repo (`./000.02-fleetrc`, cloned before setup runs),
+or else tries `git clone` into `/opt/fleetrc`, then runs `nix-build -A rc` and `fleetrc apply <role>`.
+Either way, `apply`:
 
 - installs the role into `/nix/var/nix/profiles/fleetrc`
 - puts that profile on PATH by hooking `/etc/profile.d/fleetrc.sh` into the top of `/etc/bash.bashrc`

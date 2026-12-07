@@ -26,6 +26,13 @@ let environments = import "environments.ncl" in
 let repo_name = "indeterminate-systems/000.02-fleetrc" in
 let checkout = "000.02-fleetrc" in
 
+# The public Cachix cache CI pushes every role to, pinned as role-<name>. Sessions download a role
+# from it by store path, so they need no fleetrc checkout and never evaluate Nix (no GitHub fetches).
+let cache = {
+  name = "fleetrc",
+  key = "fleetrc.cachix.org-1:pdGNXkvmb8sV7RHIjxuOSb+ZQhJtmSD0Ksfe+VU7Yzo=",
+} in
+
 let slug = fun name =>
   name |> std.string.lowercase |> std.string.replace_regex "[^a-z0-9]+" "-" in
 
@@ -53,7 +60,16 @@ warn() { echo "fleetrc: $*" >&2; exit 0; }
 [ -e /nix/var/nix/profiles/default/etc/profile.d/nix.sh ] && . /nix/var/nix/profiles/default/etc/profile.d/nix.sh
 export PATH=/nix/var/nix/profiles/default/bin:$PATH
 command -v nix-build >/dev/null || warn "nix is not installed on this box"
-# The session's repositories are cloned before this script runs, into the current directory.
+# 1. Download the role CI built and pinned in Cachix: no checkout, no Nix evaluation.
+path=$(curl -fsS -m 10 "https://app.cachix.org/api/v1/cache/%{cache.name}/pin" 2>/dev/null \
+  | jq -er '.[] | select(.name == "role-%{env.role}" and (.lastRevision.orphaned | not)) | .lastRevision.storePath' 2>/dev/null)
+if [ -n "$path" ] && nix-store -r "$path" --option extra-substituters https://%{cache.name}.cachix.org \
+     --option extra-trusted-public-keys %{cache.key} >/dev/null; then
+  "$path/bin/fleetrc" apply %{env.role} --path "$path" || warn "fleetrc apply %{env.role} --path $path failed"
+  exit 0
+fi
+echo "fleetrc: role-%{env.role} is not in the %{cache.name} cache; building it from source" >&2
+# 2. Build it from a checkout. The session's repositories are cloned before this script runs, into the current directory.
 # The repo is private, so a fresh clone only works if it is made public.
 if [ -d %{checkout}/.git ]; then src=$PWD/%{checkout}
 elif [ -d /opt/fleetrc/.git ] || git clone -q --depth 1 https://github.com/%{repo_name}.git /opt/fleetrc; then src=/opt/fleetrc
@@ -88,8 +104,9 @@ let ci = {
 } in
 
 # Builds every role and publishes it so sessions download instead of building:
-#  - Nix store paths go to Cachix (cache name: repo variable CACHIX_CACHE, default "fleets";
-#    pushing needs the CACHIX_AUTH_TOKEN secret, reading a public cache needs nothing)
+#  - Nix store paths go to Cachix (cache %{cache.name}; pushing needs the CACHIX_AUTH_TOKEN secret,
+#    reading the public cache needs nothing). On main, each role is pinned as role-<name>: the
+#    setup scripts download that pin instead of building.
 #  - each role's NixOS system goes to ghcr.io/<owner>/fleetrc-<role>:latest as an OCI image
 let build = {
   name = "build",
@@ -104,7 +121,7 @@ let build = {
       { uses = "cachix/cachix-action@v16",
         continue-on-error = true,
         with = {
-          name = "${{ vars.CACHIX_CACHE || 'fleets' }}",
+          name = cache.name,
           authToken = "${{ secrets.CACHIX_AUTH_TOKEN }}",
         } },
       { name = "Build role outputs",
@@ -114,6 +131,13 @@ let build = {
             -A roles.${{ matrix.role }}.hjem \
             -A roles.${{ matrix.role }}.home \
             -A roles.${{ matrix.role }}.nixos
+        "% },
+      { name = "Push and pin the role in Cachix",
+        "if" = "github.event_name != 'pull_request'",
+        run = m%"
+          out=$(nix-build --no-out-link -A role.${{ matrix.role }})
+          cachix push %{cache.name} "$out"
+          cachix pin %{cache.name} "role-${{ matrix.role }}" "$out" --keep-revisions 10
         "% },
       { name = "Publish OCI image",
         "if" = "github.event_name != 'pull_request'",
