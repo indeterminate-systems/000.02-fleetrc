@@ -12,7 +12,16 @@ warn() { echo "fleetrc: $*" >&2; exit 0; }
 [ -e /nix/var/nix/profiles/default/etc/profile.d/nix.sh ] && . /nix/var/nix/profiles/default/etc/profile.d/nix.sh
 export PATH=/nix/var/nix/profiles/default/bin:$PATH
 command -v nix-build >/dev/null || warn "nix is not installed on this box"
-# The session's repositories are cloned before this script runs, into the current directory.
+# 1. Download the role CI built and pinned in Cachix: no checkout, no Nix evaluation.
+path=$(curl -fsS -m 10 "https://app.cachix.org/api/v1/cache/fleetrc/pin" 2>/dev/null \
+  | jq -er '.[] | select(.name == "role-nix" and (.lastRevision.orphaned | not)) | .lastRevision.storePath' 2>/dev/null)
+if [ -n "$path" ] && nix-store -r "$path" --option extra-substituters https://fleetrc.cachix.org \
+     --option extra-trusted-public-keys fleetrc.cachix.org-1:pdGNXkvmb8sV7RHIjxuOSb+ZQhJtmSD0Ksfe+VU7Yzo= >/dev/null; then
+  "$path/bin/fleetrc" apply nix --path "$path" || warn "fleetrc apply nix --path $path failed"
+  exit 0
+fi
+echo "fleetrc: role-nix is not in the fleetrc cache; building it from source" >&2
+# 2. Build it from a checkout. The session's repositories are cloned before this script runs, into the current directory.
 # The repo is private, so a fresh clone only works if it is made public.
 if [ -d 000.02-fleetrc/.git ]; then src=$PWD/000.02-fleetrc
 elif [ -d /opt/fleetrc/.git ] || git clone -q --depth 1 https://github.com/indeterminate-systems/000.02-fleetrc.git /opt/fleetrc; then src=/opt/fleetrc

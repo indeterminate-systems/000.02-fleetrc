@@ -9,7 +9,7 @@ jobs:
       uses: cachix/cachix-action@v16
       with:
         authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
-        name: ${{ vars.CACHIX_CACHE || 'fleets' }}
+        name: fleetrc
     - name: Build role outputs
       run: |-
         nix-build --no-out-link -A rc -A hjemCli \
@@ -17,6 +17,12 @@ jobs:
           -A roles.${{ matrix.role }}.hjem \
           -A roles.${{ matrix.role }}.home \
           -A roles.${{ matrix.role }}.nixos
+    - if: github.event_name != 'pull_request'
+      name: Push and pin the role in Cachix
+      run: |-
+        out=$(nix-build --no-out-link -A role.${{ matrix.role }})
+        cachix push fleetrc "$out"
+        cachix pin fleetrc "role-${{ matrix.role }}" "$out" --keep-revisions 10
     - if: github.event_name != 'pull_request'
       name: Publish OCI image
       run: |-
