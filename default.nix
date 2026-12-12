@@ -22,7 +22,6 @@ let
   fleet = lib.importJSON ./generated/fleet.json;
   extras = import ./roles { inherit pkgs; };
   hjemCli = pkgs.callPackage "${sources.hjem}/cli/package.nix" { };
-  kiri = pkgs.callPackage ./pkgs/kiri.nix { src = sources.kiri; };
 
   unknownExtras = lib.subtractLists (lib.attrNames fleet.roles) (lib.attrNames extras);
 
@@ -150,7 +149,6 @@ in
     pkgs
     sources
     hjemCli
-    kiri
     fleet
     rc
     roles

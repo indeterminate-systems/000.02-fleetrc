@@ -28,7 +28,7 @@ nix/fleetrc.sh           the `fleetrc apply|status|snapshot|restore` command
 templates/               .claude settings and CLAUDE.md starting points for sessions
 .claude/commands/        /fleet-sync: refresh fleet/inventory.json from the live settings
 nix/yen/                 Yen model (built from fleet.json), rules, rule tests
-npins/                   nixpkgs (channel pin); yen, hjem, home-manager, kiri (git pins)
+npins/                   nixpkgs (channel pin); yen, hjem, home-manager (git pins)
 ```
 
 ## Workflow
@@ -154,10 +154,3 @@ Tested 2026-11-20 on Nix-Portable unless noted.
 - [recipes/nixos-in-docker](recipes/nixos-in-docker): real NixOS (systemd PID 1) inside a session
 - [recipes/dungeon-git](recipes/dungeon-git): vic/dungeon over git, with the GitHub-tarball shim
 - [tools/lock-github-to-git.sh](tools/lock-github-to-git.sh): rewrite flake.lock github nodes to git
-
-## Experimental: kiri-lite
-
-`nix-build -A kiri` builds [kiri](https://github.com/vic/kiri)'s engine (no GTK window) from source, about 3 minutes uncached.
-In a session (2026-11-19) `kiri daemon` answered the Docker API in about 0.1 s using about 6 MB RAM, where dockerd takes several seconds.
-Running containers failed, though (`guest stopped before connecting: the agent exited: exit status: 1`), and the session's VM
-died twice while booting the NixOS image with it. So kiri is **not** wired into `bin/rc`. Debug it on a real Linux machine first.
