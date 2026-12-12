@@ -9,9 +9,9 @@
       },
       "branch": "main",
       "submodules": true,
-      "revision": "ac916fbd74489f393eace13ad36e46c780cee273",
+      "revision": "1b32026163d76a9a4c7825aaf0f1a350babb21d3",
       "url": null,
-      "hash": "sha256-3baDGAqh9WHnXmWUvf/lAuwhY0+yIeNYvGhOcfUg7cw="
+      "hash": "sha256-Mg1C5oy6BBuDm9rPtVSLp0MtwaAvqhRV6kK5SMXQ1MU="
     },
     "home-manager": {
       "type": "Git",
@@ -22,9 +22,9 @@
       },
       "branch": "master",
       "submodules": true,
-      "revision": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
+      "revision": "b477e688fdb29844e805cc87dd2417875fbdb853",
       "url": null,
-      "hash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA="
+      "hash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ="
     },
     "kiri": {
       "type": "Git",
@@ -54,9 +54,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "9be3e3f1e7d414d215bc4ffcfdfe6442bf31ff37",
+      "revision": "4d05857036b8bab8a0c4bbaac11a881ce6855386",
       "url": null,
-      "hash": "sha256-ytx19aBOC8ZUyFk44RztM5EMpiW1inCBdTj4pC/KVGg="
+      "hash": "sha256-5SYnMBzwfcpPuOv1fRVSkAnaxkVVZthroSmvewXgVsg="
     }
   },
   "version": 8
